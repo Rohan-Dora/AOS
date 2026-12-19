@@ -29,16 +29,13 @@ jobs:
           fetch-depth: 0
 
       # ── 2. Android SDK components (runs with runner's default JDK 17+) ─────────
-      - name: Install Android SDK 31, Build-Tools 30.0.3 & NDK r22b
+      - name: Install Android SDK 31 & Build-Tools 30.0.3
         run: |
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$SDK/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-31" \
-            "build-tools;30.0.3" \
-            "ndk;22.1.7171670"
-          echo "ANDROID_NDK_HOME=$SDK/ndk/22.1.7171670" >> "$GITHUB_ENV"
-          echo "NDK_HOME=$SDK/ndk/22.1.7171670" >> "$GITHUB_ENV"
+            "build-tools;30.0.3"
 
       # ── 3. JDK 11 (matches AGP 7.1.1 & Gradle 7.2) ─────────────────────────────
       - name: Set up JDK 11
@@ -47,52 +44,28 @@ jobs:
           java-version: '11'
           distribution: 'temurin'
 
-      # ── 4. Download Android 8.1 rootfs.7z from Twoyi 0.5.4 release ────────────
-      - name: Fetch Android 8.1 rootfs & rom.ini
+      # ── 4. Fetch Android 8.1 rootfs.7z, rom.ini & libtwoyi.so (0.5.4 engine) ──
+      - name: Fetch Android 8.1 rootfs & engine runtime
         run: |
           mkdir -p app/src/main/assets app/src/main/jniLibs/arm64-v8a
           curl -fSL -o /tmp/twoyi_0.5.4.apk \
             "https://github.com/twoyi/twoyi/releases/download/0.5.4/twoyi_0.5.4-03211927-release.apk"
           unzip -j -o /tmp/twoyi_0.5.4.apk "assets/rootfs.7z" -d app/src/main/assets/
           unzip -j -o /tmp/twoyi_0.5.4.apk "assets/rom.ini" -d app/src/main/assets/ || true
-          ls -lh app/src/main/assets/
-          # Keep prebuilt libtwoyi.so as fallback check in /tmp
-          unzip -j -o /tmp/twoyi_0.5.4.apk "lib/arm64-v8a/libtwoyi.so" -d /tmp/twoyi_prebuilt/ || true
-          ls -lh /tmp/twoyi_prebuilt/ || true
+          unzip -j -o /tmp/twoyi_0.5.4.apk "lib/arm64-v8a/libtwoyi.so" -d app/src/main/jniLibs/arm64-v8a/
           rm -f /tmp/twoyi_0.5.4.apk
+          ls -lh app/src/main/assets/
+          ls -lh app/src/main/jniLibs/arm64-v8a/
 
-      # ── 5. Build Rust native engine (libtwoyi.so) ──────────────────────────────
-      - name: Set up Rust (stable + aarch64-linux-android)
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android
-
-      - name: Cache Cargo & Gradle
+      # ── 5. Gradle cache ────────────────────────────────────────────────────────
+      - name: Restore Gradle cache
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            ~/.cargo/registry
-            ~/.cargo/git
-            app/rs/target
-          key: ${{ runner.os }}-aos-${{ hashFiles('**/*.gradle*', 'app/rs/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-aos-
-
-      - name: Build libtwoyi.so via cargo-xdk (fallback to upstream if toolchain incompatible)
-        run: |
-          set -e
-          cargo install --locked cargo-ndk || cargo install cargo-ndk
-          if (cd app/rs && cargo ndk -t arm64-v8a -o ../src/main/jniLibs build --release); then
-            echo "Built libtwoyi.so from Rust source!"
-          elif [ -f /tmp/twoyi_prebuilt/libtwoyi.so ]; then
-            echo "::warning::Rust build failed on latest toolchain; falling back to upstream prebuilt libtwoyi.so."
-            cp /tmp/twoyi_prebuilt/libtwoyi.so app/src/main/jniLibs/arm64-v8a/libtwoyi.so
-          else
-            echo "::error::Both Rust build and prebuilt fallback failed."
-            exit 1
-          fi
-          ls -lh app/src/main/jniLibs/arm64-v8a/
+          key: ${{ runner.os }}-aos-gradle-${{ hashFiles('**/*.gradle*') }}
+          restore-keys: ${{ runner.os }}-aos-gradle-
 
       # ── 6. Signing keystore ───────────────────────────────────────────────────
       - name: Restore or generate AOS signing keystore
