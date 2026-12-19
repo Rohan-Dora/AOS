@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ This Source Code Form is subject to the terms of the Mozilla Public
+  ~ License, v. 2.0. If a copy of the MPL was not distributed with this
+  ~ file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  -->
+
+<resources>
+    <!-- Legacy compatibility aliases -->
+    <color name="purple_200">#FF818CF8</color>
+    <color name="purple_500">#FF6366F1</color>
+    <color name="purple_700">#FF4F46E5</color>
+    <color name="teal_200">#FF38BDF8</color>
+    <color name="teal_700">#FF0284C7</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- AOS Obsidian Design System -->
+    <color name="aos_bg">#FF070B14</color>
+    <color name="aos_bg_mid">#FF0C1322</color>
+    <color name="aos_surface">#FF121A2B</color>
+    <color name="aos_surface_elevated">#FF192338</color>
+    <color name="aos_surface_pressed">#FF212E48</color>
+    <color name="aos_stroke">#FF25324D</color>
+    <color name="aos_stroke_glow">#5538BDF8</color>
+    <color name="aos_divider">#FF1E293B</color>
+
+    <color name="aos_cyan">#FF38BDF8</color>
+    <color name="aos_cyan_dark">#FF0284C7</color>
+    <color name="aos_cyan_soft">#2238BDF8</color>
+    <color name="aos_indigo">#FF818CF8</color>
+    <color name="aos_indigo_dark">#FF6366F1</color>
+    <color name="aos_indigo_soft">#22818CF8</color>
+    <color name="aos_emerald">#FF34D399</color>
+    <color name="aos_emerald_soft">#2234D399</color>
+    <color name="aos_amber">#FFFBBF24</color>
+    <color name="aos_amber_soft">#22FBBF24</color>
+    <color name="aos_rose">#FFF87171</color>
+    <color name="aos_rose_soft">#22F87171</color>
+
+    <color name="aos_text_primary">#FFF8FAFC</color>
+    <color name="aos_text_secondary">#FF94A3B8</color>
+    <color name="aos_text_muted">#FF64748B</color>
+
+    <!-- Mapped legacy names -->
+    <color name="textPrimary">#FFF8FAFC</color>
+    <color name="textSecondary">#FF94A3B8</color>
+    <color name="colorPrimary">#FF121A2B</color>
+    <color name="colorSafe">#FF38BDF8</color>
+    <color name="colorPrimaryDark">#FF070B14</color>
+    <color name="colorPrimaryOpacity">#AA192338</color>
+    <color name="colorAccent">#FF38BDF8</color>
+</resources>

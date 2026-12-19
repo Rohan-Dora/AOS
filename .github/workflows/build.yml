@@ -1,0 +1,205 @@
+name: Build AOS APK
+
+on:
+  push:
+    branches: [ "main", "release/**" ]
+    paths-ignore: [ '**.md' ]
+  workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build:
+    name: Build AOS Virtual Phone APK
+    runs-on: ubuntu-latest
+
+    steps:
+      # ── 1. Checkout ────────────────────────────────────────────────────────────
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ── 2. JDK 11 (matches AGP 7.1.1 & Gradle 7.2) ─────────────────────────────
+      - name: Set up JDK 11
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+
+      # ── 3. Android SDK components ──────────────────────────────────────────────
+      - name: Install Android SDK 31, Build-Tools 30.0.3 & NDK r22b
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-31" \
+            "build-tools;30.0.3" \
+            "ndk;22.1.7171670"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/22.1.7171670" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$SDK/ndk/22.1.7171670" >> "$GITHUB_ENV"
+
+      # ── 4. Download Android 8.1 rootfs.7z from Twoyi 0.5.4 release ────────────
+      - name: Fetch Android 8.1 rootfs & rom.ini
+        run: |
+          mkdir -p app/src/main/assets app/src/main/jniLibs/arm64-v8a
+          curl -fSL -o /tmp/twoyi_0.5.4.apk \
+            "https://github.com/twoyi/twoyi/releases/download/0.5.4/twoyi_0.5.4-03211927-release.apk"
+          unzip -j -o /tmp/twoyi_0.5.4.apk "assets/rootfs.7z" -d app/src/main/assets/
+          unzip -j -o /tmp/twoyi_0.5.4.apk "assets/rom.ini" -d app/src/main/assets/ || true
+          ls -lh app/src/main/assets/
+          # Keep prebuilt libtwoyi.so as fallback check in /tmp
+          unzip -j -o /tmp/twoyi_0.5.4.apk "lib/arm64-v8a/libtwoyi.so" -d /tmp/twoyi_prebuilt/ || true
+          ls -lh /tmp/twoyi_prebuilt/ || true
+          rm -f /tmp/twoyi_0.5.4.apk
+
+      # ── 5. Build Rust native engine (libtwoyi.so) ──────────────────────────────
+      - name: Set up Rust (stable + aarch64-linux-android)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cache Cargo & Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.cargo/registry
+            ~/.cargo/git
+            app/rs/target
+          key: ${{ runner.os }}-aos-${{ hashFiles('**/*.gradle*', 'app/rs/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-aos-
+
+      - name: Build libtwoyi.so via cargo-xdk (fallback to upstream if toolchain incompatible)
+        run: |
+          set -e
+          cargo install --locked cargo-ndk || cargo install cargo-ndk
+          if (cd app/rs && cargo ndk -t arm64-v8a -o ../src/main/jniLibs build --release); then
+            echo "Built libtwoyi.so from Rust source!"
+          elif [ -f /tmp/twoyi_prebuilt/libtwoyi.so ]; then
+            echo "::warning::Rust build failed on latest toolchain; falling back to upstream prebuilt libtwoyi.so."
+            cp /tmp/twoyi_prebuilt/libtwoyi.so app/src/main/jniLibs/arm64-v8a/libtwoyi.so
+          else
+            echo "::error::Both Rust build and prebuilt fallback failed."
+            exit 1
+          fi
+          ls -lh app/src/main/jniLibs/arm64-v8a/
+
+      # ── 6. Signing keystore ───────────────────────────────────────────────────
+      - name: Restore or generate AOS signing keystore
+        run: |
+          mkdir -p signing
+          if [ -f signing/aos-release.jks ]; then
+            echo "Using committed keystore"
+            KEY_PASS="aospass123"
+            KEY_ALIAS="aos"
+          elif [ -n "${{ secrets.SIGNING_KEYSTORE_B64 }}" ]; then
+            echo "${{ secrets.SIGNING_KEYSTORE_B64 }}" | base64 -d > signing/aos-release.jks
+            KEY_PASS="${{ secrets.SIGNING_PASSWORD }}"
+            KEY_ALIAS="${{ secrets.SIGNING_ALIAS }}"
+          else
+            echo "Generating release keystore for AOS build..."
+            KEY_PASS="aospass123"
+            KEY_ALIAS="aos"
+            keytool -genkeypair -v \
+              -keystore signing/aos-release.jks \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KEY_PASS" -keypass "$KEY_PASS" \
+              -dname "CN=AOS Virtual Phone, OU=RD7890, O=AOS, L=IN, S=IN, C=IN"
+          fi
+          printf 'signing.storeFile=signing/aos-release.jks\nsigning.storePassword=%s\nsigning.keyAlias=%s\nsigning.keyPassword=%s\n' \
+            "$KEY_PASS" "$KEY_ALIAS" "$KEY_PASS" > local.properties
+
+      # ── 7. chmod gradlew ──────────────────────────────────────────────────────
+      - name: chmod gradlew
+        run: chmod +x ./gradlew app/rs/build_rs.sh
+
+      # ── 8. Auto version bump ──────────────────────────────────────────────────
+      - name: Bump version
+        run: |
+          BUILD=${{ github.run_number }}
+          VER_NAME="1.0.${BUILD}"
+          sed -i "s/versionCode [0-9]*/versionCode ${BUILD}/" app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"${VER_NAME}\"/" app/build.gradle
+          echo "versionCode -> ${BUILD}"
+          echo "versionName -> ${VER_NAME}"
+
+      # ── 9. Build Release APK ──────────────────────────────────────────────────
+      - name: Assemble Release APK
+        env:
+          SKIP_CARGO_BUILD: "1"
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+
+      # ── 10. Version info & Rename APK ─────────────────────────────────────────
+      - name: Get version info
+        id: version
+        run: |
+          VER=$(grep 'versionName "' app/build.gradle | grep -oP '"[^"]+"' | tr -d '"' | head -1)
+          echo "name=$VER" >> "$GITHUB_OUTPUT"
+          echo "Version: $VER"
+
+      - name: Rename APK
+        run: |
+          VER="${{ steps.version.outputs.name }}"
+          OUTDIR="app/build/outputs/apk/release"
+          ls -lh "$OUTDIR"
+          SRC=$(find "$OUTDIR" -maxdepth 1 -name "*.apk" | head -1)
+          if [ -z "$SRC" ]; then
+            echo "::error::No release APK found in $OUTDIR"
+            exit 1
+          fi
+          DEST="$OUTDIR/AOS-v${VER}-arm64-phone-64bit.apk"
+          cp "$SRC" "$DEST"
+          echo "Renamed: $SRC -> $DEST"
+          ls -lh "$OUTDIR"/AOS-*.apk
+
+      # ── 11. Upload APK artifact ───────────────────────────────────────────────
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: AOS-v${{ steps.version.outputs.name }}-arm64-apk
+          path: app/build/outputs/apk/release/AOS-*.apk
+          retention-days: 7
+
+      # ── 12. GitHub Release ────────────────────────────────────────────────────
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}-build.${{ github.run_number }}
+          name: "AOS v${{ steps.version.outputs.name }} (Build #${{ github.run_number }})"
+          body: |
+            ## AOS v${{ steps.version.outputs.name }} — Virtual Android 8.1 Phone
+
+            **Branch:** `${{ github.ref_name }}` | **Commit:** `${{ github.sha }}`
+            **Architecture:** `arm64-v8a` | **Guest OS:** Android 8.1 Oreo (Rootless Container)
+
+            ### Highlights
+            - **Modern Obsidian UI/UX** with Phosphor vector icons & smooth spring/pulse animations
+            - **AOS Control Hub** dashboard with live status, host environment info, and free storage
+            - **Draggable VMOS-style Floating Control Pill** with quick actions (AOS Hub, Back, Import, Settings, Reboot, Power Off)
+            - **Configurable Virtual Phone Specs** (Target FPS 30/45/60 & custom Display DPI)
+            - **App Importer** with inline search, filter chips (Hide System, 64-bit Only), and external APK import
+            - **Zero external telemetry** (AppCenter removed; diagnostics stay local)
+
+            ### Note
+            - Powered by the open-source **Twoyi** MPL-2.0 engine (`weishu/tiann`).
+            - Internal package ID remains `io.twoyi` for full compatibility with the Android 8.1 rootfs & OpenGL renderer.
+            - On Android 12+, disable Phantom Process Killer in Developer Options/ADB if the guest closes early.
+          draft: false
+          prerelease: false
+          files: app/build/outputs/apk/release/AOS-*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

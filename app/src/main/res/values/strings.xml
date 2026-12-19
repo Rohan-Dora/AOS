@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ This Source Code Form is subject to the terms of the Mozilla Public
+  ~ License, v. 2.0. If a copy of the MPL was not distributed with this
+  ~ file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  -->
+
+<resources>
+    <string name="app_name">AOS</string>
+    <string name="aos_tagline">Virtual Android 8.1 Studio</string>
+    <string name="aos_badge_isolated">Isolated Sandbox</string>
+    <string name="aos_badge_arm64">ARM64 Native</string>
+    <string name="aos_badge_android8">Android 8.1 Oreo</string>
+    <string name="aos_status_ready">READY</string>
+    <string name="aos_status_running">RUNNING</string>
+    <string name="aos_status_setup">FIRST BOOT</string>
+    <string name="aos_boot_btn">Boot Virtual Phone</string>
+    <string name="aos_resume_btn">Resume Virtual Phone</string>
+    <string name="aos_specs_title">Virtual Phone Specs</string>
+    <string name="aos_specs_subtitle">Configure display density and target frame rate for your Android 8.1 container.</string>
+    <string name="aos_specs_fps">Target Frame Rate</string>
+    <string name="aos_specs_dpi">Display Density (DPI)</string>
+    <string name="aos_specs_save">Apply &amp; Save</string>
+    <string name="aos_specs_saved">Specs saved. Reboot AOS to apply DPI changes.</string>
+    <string name="aos_console_toggle">Boot Log</string>
+    <string name="aos_dock_home">Home</string>
+    <string name="aos_dock_back">Back</string>
+    <string name="aos_dock_hub">AOS Hub</string>
+    <string name="aos_dock_import">Import</string>
+    <string name="aos_dock_settings">Settings</string>
+    <string name="aos_dock_reboot">Reboot</string>
+    <string name="aos_dock_shutdown">Power Off</string>
+    <string name="aos_dock_hide">Hide</string>
+    <string name="aos_dock_hint">Floating controls active. Tap pill anytime.</string>
+    <string name="aos_host_check_title">Host Environment</string>
+    <string name="aos_android12_banner">Android 12+ detected: disable Phantom Process Killer via Developer Options/ADB if AOS exits unexpectedly.</string>
+    <string name="aos_open_settings_hint">Open Controls</string>
+    <string name="aos_rom_section">ROM &amp; Recovery</string>
+    <string name="aos_diag_section">Diagnostics &amp; Info</string>
+    <string name="aos_quick_actions">Quick Actions</string>
+    <string name="aos_storage_fmt">%1$s free</string>
+    <string name="aos_rom_initialized">ROM Ready · v%1$s</string>
+    <string name="aos_rom_pending">Will unpack Android 8.1 on first boot</string>
+    <string name="aos_search_hint">Search apps or package…</string>
+    <string name="aos_chip_hide_system">Hide System</string>
+    <string name="aos_chip_64bit">64-bit Only</string>
+    <string name="aos_import_apk_fab">APK</string>
+    <string name="aos_about_creator">Built as AOS by RD7890</string>
+    <string name="aos_about_engine_credit">Powered by the Twoyi MPL-2.0 container engine (weishu/tiann) with Phosphor Icons (MIT).</string>
+    <string name="aos_about_note">Package ID stays io.twoyi internally for full compatibility with the Android 8.1 rootfs and OpenGL renderer.</string>
+
+    <string name="booting_tips">Booting AOS Android 8.1…</string>
+    <string name="extracting_tips">Unpacking Android 8.1 environment…</string>
+    <string name="first_boot_tips">Preparing system partitions (first boot takes ~1 min)…</string>
+    <string name="first_boot_tips2">Initializing virtual services &amp; renderer…</string>
+    <string name="first_boot_tips3">Almost ready — launching Android 8.1…</string>
+    <string name="boot_failed">AOS boot timed out! Check diagnostics logs.</string>
+    <string name="about_btn">About AOS</string>
+    <string name="copy_right" translatable="false">Copyright © %1$d AOS</string>
+    <string name="help_text">Open-Source Licenses</string>
+    <string name="check_update">Check update</string>
+    <string name="about_follow_gongzhonghao">WeChat</string>
+    <string name="wechat_public_account_tips">Copied to clipboard.</string>
+    <string name="about_author">Engine by weishu (Twoyi)</string>
+    <string name="about_page_website">GitHub Repository</string>
+    <string name="privacy">Privacy</string>
+    <string name="about_feedback_qq_title">Community</string>
+    <string name="about_author_github" translatable="false">GitHub (tiann / twoyi)</string>
+    <string name="about_author_zhihu">Zhihu</string>
+    <string name="about_author_xda" translatable="false">XDA</string>
+    <string name="about_author_coolapk">Coolapk</string>
+    <string name="about_author_email">Email</string>
+    <string name="about_author_contact">Upstream Engine</string>
+    <string name="about_telegram_group">Telegram</string>
+    <string name="i_know_it">Got it</string>
+    <string name="progress_dialog_title">Please wait</string>
+
+    <string name="donate_alipay">Alipay</string>
+    <string name="donate_others">Other way</string>
+    <string name="donate_choose_title">Choose option</string>
+    <string name="prompt_alipay_not_found">Alipay not found.</string>
+    <string name="donate_confirm">Support</string>
+    <string name="donate_never_show">Continue anyway</string>
+
+    <string name="app_guide_title">Android 12+ Notice</string>
+    <string name="about_feedback_title">AOS Info</string>
+    <string name="feedback_confirm">AOS runs an isolated Android 8.1 container on your device without root.</string>
+    <string name="feedback_ok">OK</string>
+    <string name="read_faq_text">Open Guide</string>
+    <string name="menu_not_show_system">Hide system apps</string>
+    <string name="menu_not_show_added">Hide added apps</string>
+    <string name="select_app_button">Import Selected App</string>
+    <string name="create_app_no_apps">No apps found. Check app list permissions.</string>
+    <string name="create_app_all_apps_added">No matching apps found.</string>
+    <string name="select_app_app_not_found">Specified package not found.</string>
+    <string name="select_app_tips">Tap an app to select it first</string>
+    <string name="create_app_activity">Import App</string>
+    <string name="check_file_invlid_apk">Cannot parse this APK file.</string>
+    <string name="check_file_create_self_tip">Cannot import AOS into itself.</string>
+    <string name="import_app_from_file">Import from APK</string>
+    <string name="unsupported_for_32bit_app">32-bit apps are not supported in this container.</string>
+    <string name="please_install_one_by_one">Please import one app at a time.</string>
+    <string name="install_success">App imported into AOS!</string>
+    <string name="install_failed">Import failed: %1$s</string>
+    <string name="title_settings">Settings</string>
+    <string name="settings_key_about">About AOS</string>
+    <string name="settings_about_summary">Version, credits &amp; MPL-2.0 licenses</string>
+    <string name="settings_key_import_app">Import App</string>
+    <string name="settings_import_summary">Clone installed 64-bit apps or pick an APK</string>
+    <string name="settings_key_specs">Display &amp; FPS Specs</string>
+    <string name="settings_specs_summary">Customize virtual DPI density &amp; refresh rate</string>
+    <string name="settings_key_donate">Support</string>
+    <string name="settings_donate_summary">Support upstream Twoyi</string>
+    <string name="install_failed_reason">Import failed: %1$s</string>
+    <string name="look_it">Open Guide</string>
+    <string name="tips_for_android12">Android 12+ limits child processes by default. Disable Phantom Process Killer in Developer Options or via ADB if AOS stops early.</string>
+    <string name="settings_key_sendlog">Export Diagnostics</string>
+    <string name="settings_sendlog_summary">Share local kmsg, logcat &amp; tombstones ZIP</string>
+    <string name="sdcard_of_twoyi">AOS Virtual Storage</string>
+    <string name="confirm_for_android12">Continue booting AOS? If the system closes during boot on Android 12+, disable Phantom Process Killer in Developer Options.</string>
+    <string name="i_confirm_it">Confirm</string>
+    <string name="menu_not_show_32bit">64-bit only</string>
+    <string name="settings_key_replace_rom">Replace ROM</string>
+    <string name="settings_replace_rom_summary">Load a custom rootfs_3rd.7z image</string>
+    <string name="replace_rom_invalid">Invalid ROM archive (rom.ini missing).</string>
+    <string name="replace_rom_confirm_title">Confirm Custom ROM</string>
+    <string name="replace_rom_confirm_message">Author: %1$s\nVersion: %2$s\nDetails: %3$s\n\nReplace ROM on next boot?</string>
+    <string name="settings_category_basic">Virtual Phone</string>
+    <string name="settings_category_advanced">ROM &amp; Recovery</string>
+    <string name="settings_category_other">Diagnostics &amp; Info</string>
+    <string name="settings_key_factory_reset">Factory Reset ROM</string>
+    <string name="settings_factory_reset_summary">Restore default Android 8.1 system (keeps user data)</string>
+    <string name="settings_key_wipe_all_data">Wipe all data</string>
+    <string name="settings_wipe_all_data_summary">All virtual phone data will be erased</string>
+    <string name="factory_reset_confirm_message">Reset AOS system &amp; vendor partitions back to the built-in Android 8.1 image? Your virtual user data is kept.</string>
+    <string name="settings_key_manage_files">File Manager</string>
+    <string name="settings_export_summary">Browse, import &amp; export AOS virtual storage</string>
+    <string name="settings_key_shutdown">Power Off</string>
+    <string name="settings_shutdown_summary">Stop the virtual Android 8.1 container</string>
+    <string name="settings_key_reboot">Reboot AOS</string>
+    <string name="settings_reboot_summary">Restart the virtual phone session</string>
+    <string name="replace_rom_unofficial_tips">Custom ROM author name cannot match upstream official name.</string>
+    <string name="notices_title">Open-Source Licenses</string>
+</resources>

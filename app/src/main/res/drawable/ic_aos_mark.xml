@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Back ghost phone layer -->
+    <path
+        android:fillColor="#2A818CF8"
+        android:strokeColor="#AA818CF8"
+        android:strokeWidth="3.2"
+        android:pathData="M42,12h26c5.5,0 10,4.5 10,10v40c0,5.5 -4.5,10 -10,10H42c-5.5,0 -10,-4.5 -10,-10V22c0,-5.5 4.5,-10 10,-10z" />
+    <!-- Front glowing phone layer -->
+    <path
+        android:fillColor="#FF0B1222"
+        android:strokeColor="#FF38BDF8"
+        android:strokeWidth="4"
+        android:pathData="M28,24h28c5.5,0 10,4.5 10,10v42c0,5.5 -4.5,10 -10,10H28c-5.5,0 -10,-4.5 -10,-10V34c0,-5.5 4.5,-10 10,-10z" />
+    <!-- Speaker pill -->
+    <path
+        android:strokeColor="#9994A3B8"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M37,31h10" />
+    <!-- Stylized A legs -->
+    <path
+        android:strokeColor="#FFF8FAFC"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M32,68 L42,42 L52,68" />
+    <!-- Stylized A crossbar -->
+    <path
+        android:strokeColor="#FF38BDF8"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M36.5,58.5 L47.5,58.5" />
+    <!-- Home indicator -->
+    <path
+        android:strokeColor="#CC38BDF8"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M34,78h16" />
+</vector>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ This Source Code Form is subject to the terms of the Mozilla Public
+  ~ License, v. 2.0. If a copy of the MPL was not distributed with this
+  ~ file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  -->
+
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base AOS Obsidian Theme -->
+    <style name="Theme.Twoyi" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/aos_cyan</item>
+        <item name="colorPrimaryVariant">@color/aos_cyan_dark</item>
+        <item name="colorOnPrimary">@color/aos_bg</item>
+        <item name="colorSecondary">@color/aos_indigo</item>
+        <item name="colorSecondaryVariant">@color/aos_indigo_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSurface">@color/aos_surface</item>
+        <item name="colorOnSurface">@color/aos_text_primary</item>
+        <item name="android:windowBackground">@color/aos_bg</item>
+        <item name="android:statusBarColor" tools:targetApi="l">@color/aos_bg</item>
+        <item name="android:navigationBarColor" tools:targetApi="l">@color/aos_bg</item>
+        <item name="android:textColorPrimary">@color/aos_text_primary</item>
+        <item name="android:textColorSecondary">@color/aos_text_secondary</item>
+        <item name="alertDialogTheme">@style/Theme.AOS.Dialog</item>
+    </style>
+
+    <style name="Theme.Twoyi.FullScreen" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowTranslucentNavigation">true</item>
+        <item name="android:windowBackground">@color/aos_bg</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="alertDialogTheme">@style/Theme.AOS.Dialog</item>
+    </style>
+
+    <style name="Theme.AOS.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/aos_surface_elevated</item>
+        <item name="android:background">@color/aos_surface_elevated</item>
+        <item name="android:textColorPrimary">@color/aos_text_primary</item>
+        <item name="android:textColorSecondary">@color/aos_text_secondary</item>
+        <item name="colorPrimary">@color/aos_cyan</item>
+        <item name="colorAccent">@color/aos_cyan</item>
+    </style>
+
+    <style name="Theme.AOS.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/aos_surface</item>
+    </style>
+</resources>
